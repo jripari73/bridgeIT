@@ -2,10 +2,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
-import { JobBoard } from "./components/JobBoard";
-import { JobDetailSheet } from "./components/JobDetailSheet";
+import { JobBoard } from "./components/jobs/JobBoard";
+import { JobDetailSheet } from "./components/jobs/JobDetailSheet";
 import { Navbar } from "./components/Navbar";
-import { TrackedJobs } from "./components/TrackedJobs";
+import { TrackedJobs } from "./components/jobs/TrackedJobs";
+import { InvestorMetricsModal } from "./components/pitch/InvestorMetricsModal";
 import type { Job } from "./types";
 import bridgeItLogo from "../images/bridgeitlogo-light.png";
 
@@ -45,29 +46,54 @@ export function App() {
             <div className="topbar-inner">
               <div className="page-context">
                 <span className="page-eyebrow">YOUR WORKSPACE</span>
-                <span className="page-title">{pathname === "/tracker" ? "Tracked jobs" : "Find jobs"}</span>
+                <span className="page-title">
+                  {pathname === "/tracker" ? "Tracked jobs" : "Find jobs"}
+                </span>
               </div>
-              <span className="preview-pill">Preview</span>
+              <div className="nav-actions">
+                <InvestorMetricsModal />
+                <span className="preview-pill">Preview</span>
+              </div>
             </div>
           </header>
           <Routes>
             <Route
               path="/"
-              element={<JobBoard savedIds={savedIds} onSave={toggleSave} onOpen={setSelectedJob} />}
+              element={
+                <JobBoard
+                  savedIds={savedIds}
+                  onSave={toggleSave}
+                  onOpen={setSelectedJob}
+                />
+              }
             />
             <Route
               path="/tracker"
-              element={<TrackedJobs savedIds={savedIds} onSave={toggleSave} onOpen={setSelectedJob} />}
+              element={
+                <TrackedJobs
+                  savedIds={savedIds}
+                  onSave={toggleSave}
+                  onOpen={setSelectedJob}
+                />
+              }
             />
           </Routes>
           <JobDetailSheet isPreview job={selectedJob} onClose={closeDetails} />
           <footer className="site-footer" id="setup">
             <div className="site-footer-inner">
               <div className="site-footer-brand">
-                <img alt="bridgeIT" className="footer-brand-image" src={bridgeItLogo} />
+                <img
+                  alt="bridgeIT"
+                  className="footer-brand-image"
+                  src={bridgeItLogo}
+                />
                 <span>Less noise. Better work.</span>
               </div>
-              <a href="https://supabase.com/docs" rel="noreferrer" target="_blank">
+              <a
+                href="https://supabase.com/docs"
+                rel="noreferrer"
+                target="_blank"
+              >
                 Connect your job data <ArrowRight size={15} />
               </a>
             </div>

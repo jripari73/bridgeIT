@@ -1,19 +1,19 @@
-import { Bookmark, Code2, Globe2, LogOut, Menu, Search, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
-import bridgeItLogo from '../../images/bridgeitlogo-light.png'
+import { Bookmark, Code2, Globe2, LogOut, Menu, Search, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import bridgeItLogo from "../../images/bridgeitlogo-light.png";
 
-export type OAuthProvider = 'github' | 'google'
+export type OAuthProvider = "github" | "google";
 
 interface NavbarProps {
-  isPreview: boolean
+  isPreview: boolean;
 }
 
 interface HeaderBarProps {
-  isPreview: boolean
-  userEmail: string | null
-  onSignIn: (provider: OAuthProvider) => void
-  onSignOut: () => void
+  isPreview: boolean;
+  userEmail: string | null;
+  onSignIn: (provider: OAuthProvider) => void;
+  onSignOut: () => void;
 }
 
 function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -23,7 +23,9 @@ function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
         end
         onClick={onNavigate}
         to="/"
-        className={({ isActive }) => isActive ? 'side-link active' : 'side-link'}
+        className={({ isActive }) =>
+          isActive ? "side-link active" : "side-link"
+        }
       >
         <Search aria-hidden="true" size={18} />
         <span>Find jobs</span>
@@ -31,78 +33,92 @@ function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
       <NavLink
         onClick={onNavigate}
         to="/tracker"
-        className={({ isActive }) => isActive ? 'side-link active' : 'side-link'}
+        className={({ isActive }) =>
+          isActive ? "side-link active" : "side-link"
+        }
       >
         <Bookmark aria-hidden="true" size={18} />
         <span>Tracked jobs</span>
       </NavLink>
     </nav>
-  )
+  );
 }
 
-export function Navbar({
-  isPreview,
-}: NavbarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const menuButtonRef = useRef<HTMLButtonElement>(null)
-  const closeButtonRef = useRef<HTMLButtonElement>(null)
+export function Navbar({ isPreview }: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!mobileOpen) return
-    const returnFocusTo = menuButtonRef.current
+    if (!mobileOpen) return;
+    const returnFocusTo = menuButtonRef.current;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMobileOpen(false)
-        return
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        return;
       }
-      if (event.key !== 'Tab') return
+      if (event.key !== "Tab") return;
 
       const focusable = Array.from(
         document.querySelectorAll<HTMLElement>(
-          '#mobile-navigation-sheet a[href], #mobile-navigation-sheet button:not([disabled])',
+          "#mobile-navigation-sheet a[href], #mobile-navigation-sheet button:not([disabled])",
         ),
-      )
-      const first = focusable[0]
-      const last = focusable[focusable.length - 1]
-      if (!first || !last) return
+      );
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
       if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
+        event.preventDefault();
+        last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
+        event.preventDefault();
+        first.focus();
       }
-    }
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    document.addEventListener('keydown', closeOnEscape)
-    closeButtonRef.current?.focus()
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", closeOnEscape);
+    closeButtonRef.current?.focus();
     return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener('keydown', closeOnEscape)
-      returnFocusTo?.focus()
-    }
-  }, [mobileOpen])
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+      returnFocusTo?.focus();
+    };
+  }, [mobileOpen]);
 
   return (
     <>
       <aside aria-label="Workspace sidebar" className="sidebar">
-        <NavLink aria-label="BridgeIT home" className="brand sidebar-brand" to="/">
+        <NavLink
+          aria-label="BridgeIT home"
+          className="brand sidebar-brand"
+          to="/"
+        >
           <img alt="" className="brand-image" src={bridgeItLogo} />
         </NavLink>
         <span className="sidebar-section-label">WORKSPACE</span>
         <SidebarLinks />
         <div className="sidebar-bottom">
-          <span className={isPreview ? 'sidebar-status preview-status' : 'sidebar-status'}>
+          <span
+            className={
+              isPreview ? "sidebar-status preview-status" : "sidebar-status"
+            }
+          >
             <span aria-hidden="true" />
-            {isPreview ? 'Preview workspace' : 'Live job data'}
+            {isPreview ? "Preview workspace" : "Live job data"}
           </span>
-          <p>Less noise.<br />Better work.</p>
+          <p>
+            Less noise.
+            <br />
+            Better work.
+          </p>
         </div>
         <button
           aria-controls="mobile-navigation-sheet"
           aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={
+            mobileOpen ? "Close navigation menu" : "Open navigation menu"
+          }
           className="mobile-menu-toggle"
           onClick={() => setMobileOpen((open) => !open)}
           ref={menuButtonRef}
@@ -127,7 +143,9 @@ export function Navbar({
             role="dialog"
           >
             <div className="mobile-sheet-header">
-              <span className="visually-hidden" id="mobile-sheet-title">Navigation menu</span>
+              <span className="visually-hidden" id="mobile-sheet-title">
+                Navigation menu
+              </span>
               <NavLink
                 aria-label="BridgeIT home"
                 className="brand mobile-sheet-brand"
@@ -149,17 +167,25 @@ export function Navbar({
             <span className="sidebar-section-label">WORKSPACE</span>
             <SidebarLinks onNavigate={() => setMobileOpen(false)} />
             <div className="sidebar-bottom mobile-sheet-bottom">
-              <span className={isPreview ? 'sidebar-status preview-status' : 'sidebar-status'}>
+              <span
+                className={
+                  isPreview ? "sidebar-status preview-status" : "sidebar-status"
+                }
+              >
                 <span aria-hidden="true" />
-                {isPreview ? 'Preview workspace' : 'Live job data'}
+                {isPreview ? "Preview workspace" : "Live job data"}
               </span>
-              <p>Less noise.<br />Better work.</p>
+              <p>
+                Less noise.
+                <br />
+                Better work.
+              </p>
             </div>
           </section>
         </div>
       )}
     </>
-  )
+  );
 }
 
 export function HeaderBar({
@@ -168,8 +194,9 @@ export function HeaderBar({
   onSignIn,
   onSignOut,
 }: HeaderBarProps) {
-  const location = useLocation()
-  const pageTitle = location.pathname === '/tracker' ? 'Application tracker' : 'Find jobs'
+  const location = useLocation();
+  const pageTitle =
+    location.pathname === "/tracker" ? "Application tracker" : "Find jobs";
 
   return (
     <header className="topbar">
@@ -181,8 +208,14 @@ export function HeaderBar({
         <div className="nav-actions">
           {isPreview && <span className="preview-pill">Preview</span>}
           {userEmail ? (
-            <button className="account-button" onClick={onSignOut} type="button">
-              <span className="avatar">{userEmail.slice(0, 1).toUpperCase()}</span>
+            <button
+              className="account-button"
+              onClick={onSignOut}
+              type="button"
+            >
+              <span className="avatar">
+                {userEmail.slice(0, 1).toUpperCase()}
+              </span>
               <span className="account-email">{userEmail}</span>
               <LogOut aria-hidden="true" size={15} />
             </button>
@@ -203,10 +236,10 @@ export function HeaderBar({
                 Sign in
               </summary>
               <div className="auth-menu-options">
-                <button onClick={() => onSignIn('github')} type="button">
+                <button onClick={() => onSignIn("github")} type="button">
                   <Code2 size={15} /> Continue with GitHub
                 </button>
-                <button onClick={() => onSignIn('google')} type="button">
+                <button onClick={() => onSignIn("google")} type="button">
                   <Globe2 size={15} /> Continue with Google
                 </button>
               </div>
@@ -215,5 +248,5 @@ export function HeaderBar({
         </div>
       </div>
     </header>
-  )
+  );
 }
