@@ -1,24 +1,15 @@
-import { ArrowUpRight, Bookmark, MapPin, Radio } from 'lucide-react'
-import { formatAge, formatSalary, formatSyncedAt } from '../lib/format'
-import type { ApplicationStatus, Job } from '../types'
+import { ArrowUpRight, Bookmark, MapPin } from 'lucide-react'
+import { formatAge, formatSalary } from '../lib/format'
+import type { Job } from '../types'
 
 interface JobCardProps {
   job: Job
-  status: ApplicationStatus | null
-  isPreview: boolean
+  isSaved: boolean
   onOpen: (job: Job) => void
   onSave: (jobId: string) => void
 }
 
-const statusLabel: Record<ApplicationStatus, string> = {
-  saved: 'Saved',
-  applied: 'Applied',
-  interviewing: 'Interviewing',
-  rejected: 'Rejected',
-  ghosted: 'Ghosted',
-}
-
-export function JobCard({ job, status, isPreview, onOpen, onSave }: JobCardProps) {
+export function JobCard({ job, isSaved, onOpen, onSave }: JobCardProps) {
   return (
     <article className="job-card">
       <div className="company-avatar" aria-hidden="true">{job.companyLogo}</div>
@@ -31,13 +22,14 @@ export function JobCard({ job, status, isPreview, onOpen, onSave }: JobCardProps
             </button>
           </div>
           <button
-            aria-label={status ? `Remove ${job.title} from tracker` : `Save ${job.title}`}
-            className={status ? 'icon-button saved' : 'icon-button'}
+            aria-label={isSaved ? `Remove ${job.title} from saved jobs` : `Save ${job.title}`}
+            aria-pressed={isSaved}
+            className={isSaved ? 'icon-button saved' : 'icon-button'}
             onClick={() => onSave(job.id)}
-            title={status ? 'Remove from tracker' : 'Save job'}
+            title={isSaved ? 'Remove from saved jobs' : 'Save job'}
             type="button"
           >
-            <Bookmark fill={status ? 'currentColor' : 'none'} size={18} />
+            <Bookmark fill={isSaved ? 'currentColor' : 'none'} size={18} />
           </button>
         </div>
 
@@ -56,12 +48,8 @@ export function JobCard({ job, status, isPreview, onOpen, onSave }: JobCardProps
             {job.techStack.length > 4 && <span className="tech-tag more-tag">+{job.techStack.length - 4}</span>}
           </div>
           <div className="card-actions">
-            {status && <span className="status-chip">{statusLabel[status]}</span>}
-            <span className={isPreview ? 'preview-label' : 'verified-label'}>
-              {isPreview
-                ? 'Sample listing'
-                : <><Radio size={13} />Verified via {job.atsProvider} · {formatSyncedAt(job.lastVerifiedAt)}</>}
-            </span>
+            {isSaved && <span className="status-chip">Saved</span>}
+            <span className="preview-label">Sample listing</span>
             <button className="text-link" onClick={() => onOpen(job)} type="button">
               Details <ArrowUpRight size={14} />
             </button>

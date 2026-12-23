@@ -9,9 +9,13 @@ npm install
 npm run dev
 ```
 
-Without Supabase credentials, the app runs in preview mode with illustrative listings and a browser-local application tracker. Preview records are not real openings and their example application links are not valid postings.
+The job board currently uses illustrative mock listings, even when Supabase credentials are configured. These are not real openings and cannot be applied to.
+
+Tailwind CSS and the `@/` import alias are configured for shadcn/ui. Run `npx shadcn@latest init` to initialize it, then use `npx shadcn@latest add` to install the components you need.
 
 ## Connect Supabase
+
+The current job board does not query Supabase; the steps below prepare the project for a future live-data integration.
 
 1. Create a Supabase project and apply [`supabase/migrations/20261223000000_initial_schema.sql`](./supabase/migrations/20261223000000_initial_schema.sql) in the SQL editor.
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
@@ -29,8 +33,8 @@ If every provider returns HTTP 503, check whether the response is an HTML "Websi
 
 ## Application notes
 
-- Job filters are encoded in the URL and can be shared.
-- Applications are saved to the signed-in user's Supabase account when authenticated; otherwise, they remain in browser storage.
+- Job filters apply locally to the sample listings.
+- Saved jobs appear under Tracked jobs and remain in memory until the page is reloaded.
 - Crowd-sourced company response scores, seed-company records, and deployment configuration require real product and data decisions and are not fabricated by this prototype.
 
 ## Checks
