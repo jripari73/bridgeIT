@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { filterDemoJobs } from "@/lib/demoJobs";
-import { type FilterState } from "@/components/JobFilters";
+import { type FilterState } from "@/components/jobs/JobFilters";
 
 export function useJobs(filters: FilterState) {
   return useQuery({
