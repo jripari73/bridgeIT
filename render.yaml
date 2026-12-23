@@ -1,0 +1,15 @@
+services:
+  - type: cron
+    name: bridgeit-ats-sync
+    runtime: node
+    plan: 0.5c-512mb
+    schedule: "0 */6 * * *"
+    buildCommand: corepack prepare pnpm@12.21.0 --activate && pnpm install --frozen-lockfile
+    startCommand: npm run sync:ats
+    envVars:
+      - key: NODE_VERSION
+        value: 24.11.1
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

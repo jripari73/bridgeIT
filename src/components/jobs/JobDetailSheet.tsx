@@ -104,7 +104,7 @@ export function JobDetailSheet({
             <Radio size={15} />
             {isPreview
               ? "Illustrative preview · not ATS verified"
-              : `${job.atsProvider} · synced ${formatSyncedAt(job.lastVerifiedAt)}`}
+              : `${job.atsProvider} · verification recorded ${formatSyncedAt(job.lastVerifiedAt)}`}
           </span>
         </div>
         <div className="detail-divider" />
@@ -124,7 +124,9 @@ export function JobDetailSheet({
             )}
           </div>
         </div>
-        <div className="detail-posted">Posted {formatAge(job.postedAt)}</div>
+        <div className="detail-posted">
+          {job.postedAt ? `Posted ${formatAge(job.postedAt)}` : "Posting date not listed"}
+        </div>
         {isPreview ? (
           <button
             className="button button-outline apply-button"
@@ -141,10 +143,10 @@ export function JobDetailSheet({
               rel="noreferrer"
               target="_blank"
             >
-              Apply on company site <ArrowUpRight size={17} />
+              Visit employer site <ArrowUpRight size={17} />
             </a>
             <p className="external-note">
-              You’ll continue to the employer’s application site.
+              Check the employer site for the listing and application details.
             </p>
           </>
         )}

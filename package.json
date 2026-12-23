@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "sync:ats": "node --experimental-strip-types scripts/sync-ats.ts",
-    "test": "node --experimental-strip-types --test src/lib/techParser.test.ts src/lib/demoJobs.test.ts scripts/ats-http.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/techParser.test.ts src/lib/demoJobs.test.ts src/lib/jobs.test.ts scripts/ats-http.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

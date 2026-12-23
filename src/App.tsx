@@ -8,6 +8,7 @@ import { Navbar } from "./components/Navbar";
 import { TrackedJobs } from "./components/jobs/TrackedJobs";
 import { InvestorMetricsModal } from "./components/pitch/InvestorMetricsModal";
 import type { Job } from "./types";
+import { isPreview } from "./lib/supabase";
 import bridgeItLogo from "../images/bridgeitlogo-light.png";
 
 const queryClient = new QueryClient({
@@ -40,7 +41,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="app-shell">
-        <Navbar isPreview />
+        <Navbar isPreview={isPreview} />
         <div className="app-main">
           <header className="topbar">
             <div className="topbar-inner">
@@ -52,7 +53,7 @@ export function App() {
               </div>
               <div className="nav-actions">
                 <InvestorMetricsModal />
-                <span className="preview-pill">Preview</span>
+                {isPreview && <span className="preview-pill">Preview</span>}
               </div>
             </div>
           </header>
@@ -64,6 +65,7 @@ export function App() {
                   savedIds={savedIds}
                   onSave={toggleSave}
                   onOpen={setSelectedJob}
+                  isPreview={isPreview}
                 />
               }
             />
@@ -74,11 +76,12 @@ export function App() {
                   savedIds={savedIds}
                   onSave={toggleSave}
                   onOpen={setSelectedJob}
+                  isPreview={isPreview}
                 />
               }
             />
           </Routes>
-          <JobDetailSheet isPreview job={selectedJob} onClose={closeDetails} />
+          <JobDetailSheet isPreview={isPreview} job={selectedJob} onClose={closeDetails} />
           <footer className="site-footer" id="setup">
             <div className="site-footer-inner">
               <div className="site-footer-brand">
@@ -94,7 +97,7 @@ export function App() {
                 rel="noreferrer"
                 target="_blank"
               >
-                Connect your job data <ArrowRight size={15} />
+                {isPreview ? "Connect your job data" : "About Supabase"} <ArrowRight size={15} />
               </a>
             </div>
           </footer>
