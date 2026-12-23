@@ -1,95 +1,110 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, X } from "lucide-react";
 
-export type WorkMode = 'any' | 'remote' | 'hybrid' | 'onsite'
+const POPULAR_STACKS = [
+  "TypeScript",
+  "React",
+  "Node.js",
+  "Python",
+  "Go",
+  "PostgreSQL",
+  "AWS",
+  "Kubernetes",
+];
 
-export interface JobFilterValues {
-  search: string
-  mode: WorkMode
-  salaryOnly: boolean
-  tech: string[]
+export interface FilterState {
+  search: string;
+  selectedTech: string[];
+  remoteOnly: boolean;
+  salaryOnly: boolean;
 }
 
 interface JobFiltersProps {
-  values: JobFilterValues
-  availableTech: string[]
-  onChange: (next: JobFilterValues) => void
+  filters: FilterState;
+  onChange: (next: FilterState) => void;
 }
 
-export function JobFilters({ values, availableTech, onChange }: JobFiltersProps) {
-  const update = (patch: Partial<JobFilterValues>) =>
-    onChange({ ...values, ...patch })
+export function JobFilters({ filters, onChange }: JobFiltersProps) {
+  const toggleTech = (tech: string) => {
+    const exists = filters.selectedTech.includes(tech);
+    const updated = exists
+      ? filters.selectedTech.filter((t) => t !== tech)
+      : [...filters.selectedTech, tech];
+    onChange({ ...filters, selectedTech: updated });
+  };
+
+  const resetFilters = () =>
+    onChange({
+      search: "",
+      selectedTech: [],
+      remoteOnly: false,
+      salaryOnly: false,
+    });
+
+  const hasActiveFilters =
+    filters.search ||
+    filters.selectedTech.length > 0 ||
+    filters.remoteOnly ||
+    filters.salaryOnly;
 
   return (
-    <section aria-label="Search and filter jobs" className="filters-panel">
+    <div className="filters-panel">
       <div className="search-row">
         <label className="search-box">
-          <Search aria-hidden="true" size={18} />
-          <span className="visually-hidden">Search jobs</span>
+          <Search aria-hidden="true" size={16} />
           <input
-            onChange={(event) => update({ search: event.target.value })}
-            placeholder="Job title, company, or skill"
-            type="search"
-            value={values.search}
+            aria-label="Search role title"
+            placeholder="Search role title..."
+            value={filters.search}
+            onChange={(e) => onChange({ ...filters, search: e.target.value })}
           />
-          {values.search && (
-            <button
-              aria-label="Clear search"
-              className="clear-search"
-              onClick={() => update({ search: '' })}
-              type="button"
-            >
-              <X size={15} />
-            </button>
-          )}
-        </label>
-        <label className="select-wrap">
-          <SlidersHorizontal aria-hidden="true" size={16} />
-          <span className="visually-hidden">Work arrangement</span>
-          <select
-            onChange={(event) => update({ mode: event.target.value as WorkMode })}
-            value={values.mode}
-          >
-            <option value="any">Any workplace</option>
-            <option value="remote">Remote</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="onsite">On-site</option>
-          </select>
         </label>
       </div>
 
       <div className="filter-bottom">
-        <div aria-label="Technology filters" className="skill-filters">
-          {availableTech.map((tech) => {
-            const selected = values.tech.includes(tech)
+        <div aria-label="Tech stack filters" className="skill-filters">
+          {POPULAR_STACKS.map((tech) => {
+            const active = filters.selectedTech.includes(tech);
             return (
               <button
-                aria-pressed={selected}
-                className={selected ? 'skill-pill selected' : 'skill-pill'}
+                aria-pressed={active}
+                className={active ? "skill-pill selected" : "skill-pill"}
                 key={tech}
-                onClick={() =>
-                  update({
-                    tech: selected
-                      ? values.tech.filter((item) => item !== tech)
-                      : [...values.tech, tech],
-                  })
-                }
+                onClick={() => toggleTech(tech)}
                 type="button"
               >
                 {tech}
               </button>
-            )
+            );
           })}
         </div>
         <label className="salary-toggle">
           <input
-            checked={values.salaryOnly}
-            onChange={(event) => update({ salaryOnly: event.target.checked })}
+            checked={filters.remoteOnly}
+            onChange={(e) => onChange({ ...filters, remoteOnly: e.target.checked })}
             type="checkbox"
           />
-          <span className="toggle-track" aria-hidden="true"><span /></span>
-          Salary listed
+          <span aria-hidden="true" className="toggle-track"><span /></span>
+          Remote only
         </label>
+        <label className="salary-toggle">
+          <input
+            checked={filters.salaryOnly}
+            onChange={(e) => onChange({ ...filters, salaryOnly: e.target.checked })}
+            type="checkbox"
+          />
+          <span aria-hidden="true" className="toggle-track"><span /></span>
+          Salary disclosed
+        </label>
+        {hasActiveFilters && (
+          <button
+            className="text-link"
+            onClick={resetFilters}
+            type="button"
+          >
+            <X size={14} /> Clear
+          </button>
+        )}
       </div>
-    </section>
-  )
+    </div>
+  );
 }

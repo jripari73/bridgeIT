@@ -1,4 +1,5 @@
 import { ArrowUpRight, BriefcaseBusiness, MapPin, Radio, X } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { formatAge, formatSalary, formatSyncedAt } from '../lib/format'
 import type { Job } from '../types'
 
@@ -9,6 +10,46 @@ interface JobDetailSheetProps {
 }
 
 export function JobDetailSheet({ job, isPreview, onClose }: JobDetailSheetProps) {
+  const sheetRef = useRef<HTMLElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!job) return
+
+    const previousFocus = document.activeElement
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      } else if (event.key === 'Tab') {
+        const focusable = sheetRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        )
+        if (!focusable?.length) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault()
+          last.focus()
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault()
+          first.focus()
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = previousOverflow
+      if (previousFocus instanceof HTMLElement) previousFocus.focus()
+    }
+  }, [job, onClose])
+
   if (!job) return null
 
   return (
@@ -18,11 +59,12 @@ export function JobDetailSheet({ job, isPreview, onClose }: JobDetailSheetProps)
         aria-modal="true"
         className="detail-sheet"
         onClick={(event) => event.stopPropagation()}
+        ref={sheetRef}
         role="dialog"
       >
         <div className="sheet-top">
           <span className="eyebrow">JOB DETAILS</span>
-          <button aria-label="Close job details" className="icon-button" onClick={onClose} type="button">
+          <button aria-label="Close job details" className="icon-button" onClick={onClose} ref={closeRef} type="button">
             <X size={19} />
           </button>
         </div>

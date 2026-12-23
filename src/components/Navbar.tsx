@@ -34,7 +34,7 @@ function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
         className={({ isActive }) => isActive ? 'side-link active' : 'side-link'}
       >
         <Bookmark aria-hidden="true" size={18} />
-        <span>My tracker</span>
+        <span>Tracked jobs</span>
       </NavLink>
     </nav>
   )
