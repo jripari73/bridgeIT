@@ -5,11 +5,12 @@ import type { Job } from "../../types";
 interface JobCardProps {
   job: Job;
   isSaved: boolean;
+  isPreview: boolean;
   onOpen: (job: Job) => void;
   onSave: (jobId: string) => void;
 }
 
-export function JobCard({ job, isSaved, onOpen, onSave }: JobCardProps) {
+export function JobCard({ job, isSaved, isPreview, onOpen, onSave }: JobCardProps) {
   return (
     <article className="job-card">
       <div className="company-avatar" aria-hidden="true">
@@ -70,7 +71,7 @@ export function JobCard({ job, isSaved, onOpen, onSave }: JobCardProps) {
           </div>
           <div className="card-actions">
             {isSaved && <span className="status-chip">Saved</span>}
-            <span className="preview-label">Sample listing</span>
+            {isPreview && <span className="preview-label">Sample listing</span>}
             <button
               className="text-link"
               onClick={() => onOpen(job)}

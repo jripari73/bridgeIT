@@ -1,5 +1,6 @@
 import type { Job } from "../types";
 import type { FilterState } from "../components/jobs/JobFilters";
+import { filterJobs } from "./jobs.ts";
 
 const previewSyncTime = "2026-12-23T14:00:00.000Z";
 
@@ -133,12 +134,5 @@ export const demoJobs: Job[] = [
 ];
 
 export function filterDemoJobs(filters: FilterState): Job[] {
-  const search = filters.search.trim().toLowerCase();
-  return demoJobs.filter(
-    (job) =>
-      (!filters.remoteOnly || job.isRemote) &&
-      (!filters.salaryOnly || job.salaryMin !== null) &&
-      filters.selectedTech.every((tech) => job.techStack.includes(tech)) &&
-      (!search || job.title.toLowerCase().includes(search)),
-  );
+  return filterJobs(demoJobs, filters);
 }

@@ -8,7 +8,7 @@ export function formatSalary(min: number | null, max: number | null) {
 }
 
 export function formatAge(date: string | null) {
-  if (!date) return 'Recently posted'
+  if (!date) return 'Date not listed'
   const days = Math.max(
     0,
     Math.floor((Date.now() - new Date(date).getTime()) / 86_400_000),

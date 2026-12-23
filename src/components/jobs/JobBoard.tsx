@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { JobFilters, type FilterState } from "@/components/jobs/JobFilters";
 import { JobCard } from "@/components/jobs/JobCard";
 import { useJobs } from "@/hooks/useJobs";
+import { paginateJobs } from "@/lib/jobs";
 import type { Job } from "@/types";
 import {
-  ArrowRight,
   BriefcaseBusiness,
   Building2,
   Check,
@@ -18,9 +19,15 @@ interface JobBoardProps {
   savedIds: ReadonlySet<string>;
   onSave: (jobId: string) => void;
   onOpen: (job: Job) => void;
+  isPreview: boolean;
 }
 
-export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
+export function JobBoard({
+  savedIds,
+  onSave,
+  onOpen,
+  isPreview,
+}: JobBoardProps) {
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     selectedTech: [],
@@ -29,6 +36,48 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
   });
 
   const { data: jobs, isLoading, isError, error, refetch } = useJobs(filters);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const pageParam = searchParams.get("page");
+  const currentPage = paginateJobs(jobs ?? [], pageParam);
+
+  useEffect(() => {
+    if (!jobs || isError || pageParam === null) return;
+    const canonicalPage =
+      currentPage.page === 1 ? null : String(currentPage.page);
+    if (pageParam === canonicalPage) return;
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (canonicalPage) next.set("page", canonicalPage);
+        else next.delete("page");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [jobs, isError, pageParam, currentPage.page, setSearchParams]);
+
+  const updateFilters = (nextFilters: FilterState) => {
+    setFilters(nextFilters);
+    if (pageParam !== null) {
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  };
+
+  const goToPage = (page: number) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (page === 1) next.delete("page");
+      else next.set("page", String(page));
+      return next;
+    });
+  };
 
   return (
     <main>
@@ -48,7 +97,7 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
           </p>
           <div className="hero-proof">
             {[
-              "Explore sample roles",
+              isPreview ? "Explore sample roles" : "Explore listings",
               "Filter by skills",
               "Save your shortlist",
             ].map((point) => (
@@ -57,14 +106,6 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
                 {point}
               </span>
             ))}
-          </div>
-          <div className="hero-actions">
-            <a className="button button-primary" href="#jobs">
-              Explore roles <ArrowRight size={16} />
-            </a>
-            <a className="hero-secondary-link" href="#how-it-works">
-              How it works
-            </a>
           </div>
         </div>
         <div className="hero-aside" aria-label="Job board summary">
@@ -81,19 +122,22 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
           <div className="aside-divider" />
           <span className="aside-live">
             <span className="pulse-dot" />
-            Sample listings
+            {isPreview ? "Sample listings" : "Connected job data"}
           </span>
         </div>
         <div className="hero-decoration" aria-hidden="true" />
       </section>
+      <div aria-hidden="true" className="hero-divider" />
 
-      <div className="preview-notice">
-        <CircleHelp size={16} />
-        <span>
-          <strong>Preview mode.</strong> These illustrative listings are not
-          real job openings.
-        </span>
-      </div>
+      {isPreview && (
+        <div className="preview-notice">
+          <CircleHelp size={16} />
+          <span>
+            <strong>Preview mode.</strong> These illustrative listings are not
+            real job openings.
+          </span>
+        </div>
+      )}
 
       <section className="board-section" id="jobs">
         <div className="section-heading">
@@ -107,7 +151,7 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
             </span>
           )}
         </div>
-        <JobFilters filters={filters} onChange={setFilters} />
+        <JobFilters filters={filters} onChange={updateFilters} />
 
         {isLoading && (
           <div className="loading-state">Loading opportunities…</div>
@@ -134,27 +178,71 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
             <div className="empty-icon">
               <BriefcaseBusiness size={22} />
             </div>
-            <h3>No roles match those filters</h3>
+            <h3>
+              {filters.search ||
+              filters.selectedTech.length ||
+              filters.remoteOnly ||
+              filters.salaryOnly
+                ? "No roles match those filters"
+                : "No roles available"}
+            </h3>
             <p>
-              Try removing a tech stack tag or turning off the salary/remote
-              filter.
+              {filters.search ||
+              filters.selectedTech.length ||
+              filters.remoteOnly ||
+              filters.salaryOnly
+                ? "Try changing or clearing your filters."
+                : "There are no active listings to show right now."}
             </p>
           </div>
         )}
         <div className="job-list">
-          {jobs?.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              isSaved={savedIds.has(job.id)}
-              onOpen={onOpen}
-              onSave={onSave}
-            />
-          ))}
+          {!isError &&
+            currentPage.jobs.map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                isSaved={savedIds.has(job.id)}
+                isPreview={isPreview}
+                onOpen={onOpen}
+                onSave={onSave}
+              />
+            ))}
         </div>
+        {!isLoading && !isError && currentPage.pageCount > 1 && (
+          <nav aria-label="Job results pages" className="job-pagination">
+            <p aria-live="polite">
+              Showing {currentPage.start}–{currentPage.end} of {jobs?.length}{" "}
+              roles
+            </p>
+            <div className="job-pagination-controls">
+              <button
+                className="button button-outline button-small"
+                disabled={currentPage.page === 1}
+                onClick={() => goToPage(currentPage.page - 1)}
+                type="button"
+              >
+                Previous
+              </button>
+              <span>
+                Page {currentPage.page} of {currentPage.pageCount}
+              </span>
+              <button
+                className="button button-outline button-small"
+                disabled={currentPage.page === currentPage.pageCount}
+                onClick={() => goToPage(currentPage.page + 1)}
+                type="button"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+        )}
         <div className="source-note">
           <CircleHelp size={14} />
-          Preview listings are illustrative examples, not real job openings.
+          {isPreview
+            ? "Preview listings are illustrative examples, not real job openings."
+            : "Listings come from the connected database. Check the employer site for current availability."}
         </div>
       </section>
 
@@ -177,7 +265,11 @@ export function JobBoard({ savedIds, onSave, onOpen }: JobBoardProps) {
               <Building2 size={19} />
             </span>
             <h3>Start with the source</h3>
-            <p>Explore example roles in this preview of the job board.</p>
+            <p>
+              {isPreview
+                ? "Explore example roles in this preview of the job board."
+                : "Explore roles from the connected job database."}
+            </p>
           </article>
           <article className="value-card">
             <span className="value-icon">

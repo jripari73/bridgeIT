@@ -1,30 +1,44 @@
-import { ArrowRight, BriefcaseBusiness } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, RotateCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { JobCard } from "./JobCard";
-import { demoJobs } from "../../lib/demoJobs";
+import { useJobs } from "../../hooks/useJobs";
 import type { Job } from "../../types";
 
 interface TrackedJobsProps {
   savedIds: ReadonlySet<string>;
   onSave: (jobId: string) => void;
   onOpen: (job: Job) => void;
+  isPreview: boolean;
 }
 
-export function TrackedJobs({ savedIds, onSave, onOpen }: TrackedJobsProps) {
-  const jobs = demoJobs.filter((job) => savedIds.has(job.id));
+export function TrackedJobs({ savedIds, onSave, onOpen, isPreview }: TrackedJobsProps) {
+  const { data, isLoading, isError, error, refetch } = useJobs();
+  const jobs = data?.filter((job) => savedIds.has(job.id)) ?? [];
 
   return (
     <main className="tracker-page">
       <section className="tracker-heading">
         <span className="eyebrow">YOUR SEARCH, ORGANIZED</span>
         <h1>Tracked jobs</h1>
-        <p>Your saved sample positions, all in one place.</p>
-        <div className="tracker-count">
+        <p>{isPreview ? "Your saved sample positions, all in one place." : "Your saved positions, all in one place."}</p>
+        {!isLoading && !isError && <div className="tracker-count">
           {jobs.length} {jobs.length === 1 ? "role" : "roles"} saved
-        </div>
+        </div>}
       </section>
 
-      {jobs.length === 0 ? (
+      {isLoading ? (
+        <div className="loading-state">Loading saved jobs…</div>
+      ) : isError ? (
+        <div className="error-state" role="alert">
+          <div>
+            <strong>We couldn’t load saved jobs.</strong>
+            <p>{error instanceof Error ? error.message : "Please try again."}</p>
+          </div>
+          <button className="button button-outline" onClick={() => void refetch()} type="button">
+            <RotateCw size={15} /> Try again
+          </button>
+        </div>
+      ) : jobs.length === 0 ? (
         <section className="tracker-empty">
           <div className="empty-icon">
             <BriefcaseBusiness size={22} />
@@ -42,6 +56,7 @@ export function TrackedJobs({ savedIds, onSave, onOpen }: TrackedJobsProps) {
               key={job.id}
               job={job}
               isSaved
+              isPreview={isPreview}
               onOpen={onOpen}
               onSave={onSave}
             />
